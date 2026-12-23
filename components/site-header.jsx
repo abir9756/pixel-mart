@@ -18,6 +18,7 @@
 // ---------------------------------------------------------------------------
 import { useState } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import {
   ChevronDown,
   LayoutDashboard,
@@ -54,6 +55,22 @@ import {
   getUserRole,
 } from "@/lib/roles"
 
+// Highlight the nav pill for the current route. "/" only matches exactly so
+// the Home pill isn't active on every page; other links also match nested
+// routes. Product details pages (/products/...) belong to Explore Products.
+function isNavLinkActive(href, pathname) {
+  if (!href) return false
+  if (href === "/") return pathname === "/"
+  if (pathname === href || pathname.startsWith(`${href}/`)) return true
+  if (
+    href === "/explore" &&
+    (pathname === "/products" || pathname.startsWith("/products/"))
+  ) {
+    return true
+  }
+  return false
+}
+
 // Tiny "loading" placeholder shown while the session request is in flight so
 // the Login/Register buttons don't flash for logged-in users.
 function AuthActionsSkeleton() {
@@ -67,6 +84,8 @@ function AuthActionsSkeleton() {
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
+  // Current route, used to highlight the matching nav link pill.
+  const pathname = usePathname()
 
   // --- Logged-in user + role-aware dashboard details ----------------------
   // `sessionData` looks like { session, user } when a user is logged in.
@@ -106,9 +125,12 @@ export function SiteHeader() {
             <Link
               key={link.label}
               href={link.href}
+              aria-current={
+                isNavLinkActive(link.href, pathname) ? "page" : undefined
+              }
               className={cn(
-                "flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
-                link.active
+                "flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                isNavLinkActive(link.href, pathname)
                   ? "bg-ink text-ink-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
@@ -226,7 +248,7 @@ export function SiteHeader() {
                     className="gap-2 px-2 py-1.5"
                   >
                     <LayoutDashboard className="size-4" />
-                     Dashboard
+                    Dashboard
                   </DropdownMenuItem>
 
                   <DropdownMenuSeparator />
@@ -317,9 +339,12 @@ export function SiteHeader() {
                 key={link.label}
                 href={link.href}
                 onClick={closeMenu}
+                aria-current={
+                  isNavLinkActive(link.href, pathname) ? "page" : undefined
+                }
                 className={cn(
                   "rounded-xl px-3 py-2.5 text-sm font-medium",
-                  link.active
+                  isNavLinkActive(link.href, pathname)
                     ? "bg-ink text-ink-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
