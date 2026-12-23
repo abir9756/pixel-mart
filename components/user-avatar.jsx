@@ -9,15 +9,29 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { getInitials } from "@/lib/roles"
 import { cn } from "cn"
 
-export function UserAvatar({ user, className }) {
+export function UserAvatar({
+  user,
+  className,
+  fallbackClassName,
+  imageClassName,
+}) {
   const displayName = user?.name || user?.email || "PixelMart user"
 
   return (
     <Avatar className={cn("size-9 shrink-0", className)}>
       {user?.image ? (
-        <AvatarImage src={user.image} alt={`${displayName} avatar`} />
+        <AvatarImage
+          src={user.image}
+          alt={`${displayName} avatar`}
+          className={imageClassName}
+        />
       ) : null}
-      <AvatarFallback className="bg-ink text-xs font-bold text-ink-foreground">
+      <AvatarFallback
+        className={cn(
+          "bg-ink text-xs font-bold text-ink-foreground",
+          fallbackClassName
+        )}
+      >
         {getInitials(displayName)}
       </AvatarFallback>
     </Avatar>

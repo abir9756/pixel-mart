@@ -3,12 +3,13 @@
 //
 // 1. `requireUser()` reads the better-auth session on the server and sends
 //    guests to /login (see lib/session.js).
-// 2. Only the fields the UI needs are passed to the client shell.
-// 3. `<DashboardShell>` renders the role-aware sidebar, mobile menu, avatar
-//    and sign-out button around the page content.
+// 2. Buyers also get a live notification count from their own recent orders.
+// 3. `<DashboardShell>` renders the role-aware dark sidebar, topbar, mobile
+//    menu and account controls around the page content.
 // ---------------------------------------------------------------------------
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
-import { getUserRole } from "@/lib/roles"
+import { getBuyerNotificationCount } from "@/lib/buyer"
+import { BUYER_ROLE, getDashboardHref, getUserRole } from "@/lib/roles"
 import { requireUser } from "@/lib/session"
 
 export const metadata = {
@@ -23,6 +24,7 @@ export const metadata = {
 export default async function DashboardLayout({ children }) {
   const session = await requireUser()
   const user = session.user
+  const role = getUserRole(user)
 
   // Pass only plain, serializable fields to the client shell.
   const safeUser = {
@@ -30,8 +32,15 @@ export default async function DashboardLayout({ children }) {
     name: user.name,
     email: user.email,
     image: user.image ?? null,
-    role: getUserRole(user),
+    role,
   }
 
-  return <DashboardShell user={safeUser}>{children}</DashboardShell>
+  const notificationCount =
+    role === BUYER_ROLE ? await getBuyerNotificationCount(user.id) : 0
+
+  return (
+    <DashboardShell user={safeUser} notificationCount={notificationCount}>
+      {children}
+    </DashboardShell>
+  )
 }
